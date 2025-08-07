@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Registration</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f2f5; /* Soft light gray */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            box-sizing: border-box;
+            padding: 20px; /* Add some padding for smaller screens */
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px; /* Max width for readability */
+            box-sizing: border-box;
+            text-align: center; /* Center content within container */
+            display: none; /* Hidden by default, JavaScript will show the correct one */
+        }
+
+        /* Show active container */
+        .container.active {
+            display: block;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333333;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left; /* Align labels/inputs to the left within the group */
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555555;
+            font-weight: bold;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cccccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+
+        .error-message {
+            color: #dc3545; /* Red for errors */
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: block;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff; /* Primary blue */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 10px; /* Space above button */
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .switch-form-text {
+            margin-top: 20px;
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        .switch-form-link {
+            color: #007bff;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .switch-form-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Styles for the Welcome Section */
+        #welcomeSection {
+            background-color: #e0f2f7; /* Light blue for welcome background */
+        }
+
+        #welcomeSection h1 {
+            color: #007bff;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        #welcomeSection p {
+            color: #555555;
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        #welcomeSection strong {
+            color: #333333;
+        }
+
+        .logout-button {
+            background-color: #6c757d; /* Grey for logout */
+        }
+
+        .logout-button:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginSection" class="container active">
+        <h2>Login</h2>
+        <form id="loginForm" onsubmit="return handleLogin()">
+            <div class="form-group">
+                <label for="loginEmail">Email:</label>
+                <input type="email" id="loginEmail" name="email">
+                <span id="loginEmailError" class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password:</label>
+                <input type="password" id="loginPassword" name="password">
+                <span id="loginPasswordError" class="error-message"></span>
+            </div>
+            <button type="submit">Log In</button>
+        </form>
+        <p class="switch-form-text">Don't have an account? <a href="#" class="switch-form-link" onclick="showRegistrationPage()">Register here</a></p>
+    </div>
+
+    <div id="registrationSection" class="container">
+        <h2>Register</h2>
+        <form id="registrationForm" onsubmit="return handleRegistration()">
+            <div class="form-group">
+                <label for="registerEmail">Email:</label>
+                <input type="email" id="registerEmail" name="email">
+                <span id="registerEmailError" class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="registerPassword">Password:</label>
+                <input type="password" id="registerPassword" name="password">
+                <span id="registerPasswordError" class="error-message"></span>
+                <small style="color: #777; display: block; margin-top: 5px;">Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char.</small>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password:</label>
+                <input type="password" id="confirmPassword" name="confirmPassword">
+                <span id="confirmPasswordError" class="error-message"></span>
+            </div>
+            <button type="submit">Register</button>
+        </form>
+        <p class="switch-form-text">Already have an account? <a href="#" class="switch-form-link" onclick="showLoginPage()">Login here</a></p>
+    </div>
+
+    <div id="welcomeSection" class="container">
+        <h1 id="greetingMessage"></h1>
+        <h2 id="welcomeUsername"></h2>
+        <p>You have successfully logged in!</p>
+        <p id="mealSuggestion"></p> <button type="button" class="logout-button" onclick="handleLogout()">Log Out</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if user is already logged in (e.g., from a previous session)
+            const storedUser = localStorage.getItem('loggedInUser');
+            if (storedUser) {
+                showWelcomePage(storedUser);
+            } else {
+                showLoginPage(); // Start with the login page by default
+            }
+        });
+
+        function showLoginPage() {
+            document.getElementById('loginSection').classList.add('active');
+            document.getElementById('registrationSection').classList.remove('active');
+            document.getElementById('welcomeSection').classList.remove('active');
+            // Clear fields and errors
+            document.getElementById('loginForm').reset();
+            clearErrors();
+        }
+
+        function showRegistrationPage() {
+            document.getElementById('loginSection').classList.remove('active');
+            document.getElementById('registrationSection').classList.add('active');
+            document.getElementById('welcomeSection').classList.remove('active');
+            // Clear fields and errors
+            document.getElementById('registrationForm').reset();
+            clearErrors();
+        }
+
+        function showWelcomePage(username) {
+            document.getElementById('loginSection').classList.remove('active');
+            document.getElementById('registrationSection').classList.remove('active');
+            document.getElementById('welcomeSection').classList.add('active');
+
+            const greetingMessageElement = document.getElementById('greetingMessage');
+            const welcomeUsernameElement = document.getElementById('welcomeUsername');
+            const mealSuggestionElement = document.getElementById('mealSuggestion'); // Get the new element
+
+            const currentTime = new Date();
+            const hour = currentTime.getHours();
+            let greeting = '';
+            let mealSuggestion = '';
+
+            // Define time ranges for greetings and meal suggestions
+            if (hour >= 5 && hour < 12) {
+                greeting = 'Good Morning!';
+                mealSuggestion = 'It\'s time for **Breakfast**!';
+            } else if (hour >= 12 && hour < 17) {
+                greeting = 'Good Afternoon!';
+                mealSuggestion = 'Enjoy your **Lunch**!';
+            } else if (hour >= 17 && hour < 22) { // 5 PM to 9:59 PM
+                greeting = 'Good Evening!';
+                mealSuggestion = 'Consider having **Dinner**!';
+            } else { // 10 PM to 4:59 AM
+                greeting = 'Good Night!';
+                mealSuggestion = 'Time to rest. Sweet dreams!';
+            }
+
+            greetingMessageElement.textContent = greeting;
+            welcomeUsernameElement.textContent = `Welcome, ${username}!`;
+            mealSuggestionElement.innerHTML = mealSuggestion; // Use innerHTML to render bold text
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(span => {
+                span.textContent = '';
+            });
+        }
+
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // Strong password regex: Min 8 characters, at least one uppercase letter,
+        // one lowercase letter, one number, and one special character
+        function isValidPassword(password) {
+            const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+={}\[\]:;<>,.?~\\/-]).{8,}$/;
+            return re.test(password);
+        }
+
+        // --- Registration Logic ---
+        function handleRegistration() {
+            const emailInput = document.getElementById('registerEmail');
+            const passwordInput = document.getElementById('registerPassword');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+
+            const emailError = document.getElementById('registerEmailError');
+            const passwordError = document.getElementById('registerPasswordError');
+            const confirmPasswordError = document.getElementById('confirmPasswordError');
+
+            clearErrors(); // Clear previous errors
+
+            let isValid = true;
+
+            const email = emailInput.value.trim();
+            const password = passwordInput.value.trim();
+            const confirmPassword = confirmPasswordInput.value.trim();
+
+            if (email === '') {
+                emailError.textContent = 'Email is required.';
+                isValid = false;
+            } else if (!isValidEmail(email)) {
+                emailError.textContent = 'Please enter a valid email address.';
+                isValid = false;
+            } else if (localStorage.getItem(email)) { // Check if email already registered
+                emailError.textContent = 'This email is already registered. Please login.';
+                isValid = false;
+            }
+
+            if (password === '') {
+                passwordError.textContent = 'Password is required.';
+                isValid = false;
+            } else if (!isValidPassword(password)) {
+                passwordError.textContent = 'Password must be min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char.';
+                isValid = false;
+            }
+
+            if (confirmPassword === '') {
+                confirmPasswordError.textContent = 'Confirm password is required.';
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                confirmPasswordError.textContent = 'Passwords do not match.';
+                isValid = false;
+            }
+
+            if (!isValid) {
+                return false;
+            }
+
+            // If all validation passes, store credentials in localStorage
+            // Store as JSON string: { password: "hashed_password_or_plaintext" }
+            // For simplicity, storing plaintext. In real app, use hashed passwords!
+            const userCredentials = {
+                password: password // In a real app, hash this!
+            };
+            localStorage.setItem(email, JSON.stringify(userCredentials)); // Use email as key
+
+            alert('Registration successful! You can now log in.');
+            showLoginPage(); // Go to login page after registration
+            return false; // Prevent form submission
+        }
+
+        // --- Login Logic ---
+        function handleLogin() {
+            const emailInput = document.getElementById('loginEmail');
+            const passwordInput = document.getElementById('loginPassword');
+
+            const emailError = document.getElementById('loginEmailError');
+            const passwordError = document.getElementById('loginPasswordError');
+
+            clearErrors(); // Clear previous errors
+
+            let isValid = true;
+
+            const email = emailInput.value.trim();
+            const password = passwordInput.value.trim();
+
+            if (email === '') {
+                emailError.textContent = 'Email is required.';
+                isValid = false;
+            } else if (!isValidEmail(email)) {
+                emailError.textContent = 'Please enter a valid email address.';
+                isValid = false;
+            }
+
+            if (password === '') {
+                passwordError.textContent = 'Password is required.';
+                isValid = false;
+            }
+
+            if (!isValid) {
+                return false;
+            }
+
+            // --- Authenticate against stored credentials ---
+            const storedUserString = localStorage.getItem(email);
+
+            if (!storedUserString) {
+                emailError.textContent = 'Email not registered. Please register or check your email.';
+                return false;
+            }
+
+            const storedUser = JSON.parse(storedUserString);
+
+            if (storedUser.password === password) { // Compare plaintext passwords (for this demo)
+                const username = email.split('@')[0]; // Extract username from email
+                localStorage.setItem('loggedInUser', username); // Store currently logged-in user
+                showWelcomePage(username);
+            } else {
+                passwordError.textContent = 'Invalid password.';
+            }
+
+            return false; // Prevent form submission
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('loggedInUser'); // Clear logged-in user session
+            showLoginPage(); // Go back to login
+        }
+    </script>
+
+</body>
+</html>
